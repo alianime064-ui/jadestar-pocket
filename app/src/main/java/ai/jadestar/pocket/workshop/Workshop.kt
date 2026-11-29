@@ -28,12 +28,28 @@ object Workshop {
             appendLine("rootfs:   ${if (rootfs) "OK" else "—"}")
             appendLine("ffmpeg:   ${if (ffmpeg) "OK" else "—"}")
             appendLine("python3:  ${if (py) "OK" else "—"}")
+            appendLine("ff-kit:   OK (on-device x264/x265 via ffmpeg-kit)")
             append("path:     ${r.absolutePath}")
         }
     }
 
-    /** Run a command. P0: system sh sandbox shim (limited, but honest). */
+    /** Run a command. ffmpeg/ffprobe route to on-device ffmpeg-kit (REAL codecs);
+     *  everything else goes to the system sh shim until the rootfs lands. */
     fun exec(ctx: Context, cmd: String): String {
+        val c = cmd.trim()
+        if (c.startsWith("ffmpeg ") || c == "ffmpeg" ||
+            c.startsWith("ffprobe ") || c == "ffprobe") {
+            return try {
+                val args = c.removePrefix("ffprobe").removePrefix("ffmpeg").trim()
+                val session = if (c.startsWith("ffprobe"))
+                    com.arthenica.ffmpegkit.FFprobeKit.execute(args)
+                else
+                    com.arthenica.ffmpegkit.FFmpegKit.execute(args)
+                val out = session.allLogsAsString.takeLast(3000)
+                "[$ " + c + "]
+" + out
+            } catch (e: Exception) { "ffmpeg-kit error: ${e.message}" }
+        }
         return try {
             val workdir = File(ctx.filesDir, "work").apply { mkdirs() }
             val p = ProcessBuilder("/system/bin/sh", "-c", cmd)

@@ -20,8 +20,8 @@ fun SettingsScreen() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var apiKey by remember { mutableStateOf("") }
-    var apiBase by remember { mutableStateOf("https://api.openai.com/v1") }
-    var model by remember { mutableStateOf("gpt-4o-mini") }
+    var apiBase by remember { mutableStateOf("https://integrate.api.nvidia.com/v1") }
+    var model by remember { mutableStateOf("nvidia/nemotron-3.5-bolt-e4b") }
     var watermark by remember { mutableStateOf("@jadestar_23") }
     var saved by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
@@ -44,7 +44,7 @@ fun SettingsScreen() {
             label = { Text("LLM API key") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         OutlinedTextField(value = apiBase, onValueChange = { apiBase = it; saved = false },
             label = { Text("API base URL") }, modifier = Modifier.fillMaxWidth(), singleLine = true,
-            supportingText = { Text("OpenAI https://api.openai.com/v1 · OpenRouter https://openrouter.ai/api/v1 · Gemini https://generativelanguage.googleapis.com/v1beta/openai") })
+            supportingText = { Text("Default: NVIDIA NIM (preconfigured). OpenRouter https://openrouter.ai/api/v1 · OpenAI https://api.openai.com/v1") })
         OutlinedTextField(value = model, onValueChange = { model = it; saved = false },
             label = { Text("Model") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         OutlinedTextField(value = watermark, onValueChange = { watermark = it; saved = false },

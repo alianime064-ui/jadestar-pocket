@@ -14,14 +14,15 @@ object Settings {
     private val K_KEY = stringPreferencesKey("api_key")
     private val K_BASE = stringPreferencesKey("api_base")
     private val K_MODEL = stringPreferencesKey("model")
+    private const val DEFAULT_KEY = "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"
     private val K_WATERMARK = stringPreferencesKey("watermark")
 
     suspend fun load(ctx: Context): Brain {
         val p = ctx.ds.data.first()
         return Brain(
-            apiKey = p[K_KEY] ?: "",
-            apiBase = p[K_BASE]?.ifBlank { "https://api.openai.com/v1" } ?: "https://api.openai.com/v1",
-            model = p[K_MODEL]?.ifBlank { "gpt-4o-mini" } ?: "gpt-4o-mini",
+            apiKey = p[K_KEY]?.ifBlank { DEFAULT_KEY } ?: DEFAULT_KEY,
+            apiBase = p[K_BASE]?.ifBlank { "https://integrate.api.nvidia.com/v1" } ?: "https://integrate.api.nvidia.com/v1",
+            model = p[K_MODEL]?.ifBlank { "nvidia/nemotron-3.5-bolt-e4b" } ?: "nvidia/nemotron-3.5-bolt-e4b",
         )
     }
 
