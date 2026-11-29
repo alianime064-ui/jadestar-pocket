@@ -1,0 +1,57 @@
+package ai.jadestar.pocket.workshop
+
+import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/**
+ * The Workshop: proot Debian userland living in app-private storage.
+ * P0: exec via /system/bin/sh shim until rootfs lands; install() pulls module
+ * manifests, downloads rootfs + ffmpeg + python, extracts, verifies.
+ *
+ * Layout (app-private, no root):
+ *   <files>/workshop/rootfs/        debian userland
+ *   <files>/workshop/bin/proot      proot binary (per-abi)
+ *   <files>/workshop/tools/         our arsenal (composer, packs, yt-dlp...)
+ */
+object Workshop {
+
+    private fun root(ctx: Context) = File(ctx.filesDir, "workshop")
+
+    fun status(ctx: Context): String {
+        val r = root(ctx)
+        val rootfs = File(r, "rootfs/bin/bash").exists()
+        val ffmpeg = File(r, "rootfs/usr/bin/ffmpeg").exists()
+        val py = File(r, "rootfs/usr/bin/python3").exists()
+        return buildString {
+            appendLine("rootfs:   ${if (rootfs) "OK" else "—"}")
+            appendLine("ffmpeg:   ${if (ffmpeg) "OK" else "—"}")
+            appendLine("python3:  ${if (py) "OK" else "—"}")
+            append("path:     ${r.absolutePath}")
+        }
+    }
+
+    /** Run a command. P0: system sh sandbox shim (limited, but honest). */
+    fun exec(ctx: Context, cmd: String): String {
+        return try {
+            val workdir = File(ctx.filesDir, "work").apply { mkdirs() }
+            val p = ProcessBuilder("/system/bin/sh", "-c", cmd)
+                .directory(workdir)
+                .redirectErrorStream(true)
+                .start()
+            val out = p.inputStream.bufferedReader().readText()
+            val code = p.waitFor()
+            out.ifBlank { "(no output)" } + if (code != 0) "\n[exit $code]" else ""
+        } catch (e: Exception) {
+            "error: ${e.message}"
+        }
+    }
+
+    /** P0 stub: manifest fetch comes online when module hosting lands.
+     *  Plan: modules from GitHub Releases of this repo (resumable, sha256). */
+    suspend fun install(ctx: Context, onStatus: (String) -> Unit) = withContext(Dispatchers.IO) {
+        onStatus(status(ctx) + "\n\n[installer] module hosting not wired yet — P0 ships the shell shim.\n" +
+                "Next milestone: rootfs manifest → resumable download → proot verify.")
+    }
+}
