@@ -46,8 +46,7 @@ object Workshop {
                 else
                     com.arthenica.ffmpegkit.FFmpegKit.execute(args)
                 val out = session.allLogsAsString.takeLast(3000)
-                "[$ " + c + "]
-" + out
+                "[$ " + c + "]\n" + out
             } catch (e: Exception) { "ffmpeg-kit error: ${e.message}" }
         }
         return try {
