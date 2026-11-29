@@ -16,6 +16,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Fetch EffectCraft engine binary
+        env:
+          EC_TOKEN: ${{ secrets.EFFECTCRAFT_PAT }}
+        run: |
+          mkdir -p app/src/main/jniLibs/arm64-v8a
+          curl -sL -H "Authorization: token $EC_TOKEN" -H "Accept: application/octet-stream" \
+            "https://api.github.com/repos/alianime064-ui/effectcraft/releases/assets/$( \
+              curl -s -H "Authorization: token $EC_TOKEN" \
+                https://api.github.com/repos/alianime064-ui/effectcraft/releases/tags/engine-stageA \
+                | python3 -c "import json,sys; print([a['id'] for a in json.load(sys.stdin)['assets'] if a['name']=='ec-cli-android-arm64'][0])" )" \
+            -o app/src/main/jniLibs/arm64-v8a/libec_cli.so
+          ls -la app/src/main/jniLibs/arm64-v8a/
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4

@@ -35,8 +35,26 @@ object Workshop {
 
     /** Run a command. ffmpeg/ffprobe route to on-device ffmpeg-kit (REAL codecs);
      *  everything else goes to the system sh shim until the rootfs lands. */
+    private fun ecBin(ctx: Context): String? {
+        val dir = ctx.applicationInfo.nativeLibraryDir
+        val f = File(dir, "libec_cli.so")
+        return if (f.exists()) f.absolutePath else null
+    }
+
     fun exec(ctx: Context, cmd: String): String {
         val c = cmd.trim()
+        if (c.startsWith("ec ") || c.startsWith("effectcraft-cli")) {
+            val bin = ecBin(ctx)
+                ?: return "effectcraft engine not packaged in this build (P0.3+)."
+            val args = c.removePrefix("effectcraft-cli").removePrefix("ec").trim()
+            return try {
+                val workdir = File(ctx.filesDir, "work").apply { mkdirs() }
+                val p = ProcessBuilder(listOf(bin) + args.split(Regex("\\s+")))
+                    .directory(workdir).redirectErrorStream(true).start()
+                "[ec] " + (p.inputStream.bufferedReader().readText().ifBlank { "(no output)" })
+                    .takeLast(3000) + " [exit " + p.waitFor() + "]"
+            } catch (e: Exception) { "ec error: ${e.message}" }
+        }
         if (c.startsWith("ffmpeg ") || c == "ffmpeg" ||
             c.startsWith("ffprobe ") || c == "ffprobe") {
             return try {
