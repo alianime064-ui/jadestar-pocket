@@ -11,7 +11,7 @@ import java.net.URL
 
 /**
  * JADE brain — P0.1: real LLM chat over OpenAI-compatible endpoints.
- * Skills are bundled markdown files (assets/skills/*.md); their contents are
+ * Skills are bundled markdown files (assets/skills/ .md files); their contents are
  * injected into the system prompt. Same skills can ship to the workshop
  * agent core (agent/jade_core.py) so phone-brain and workshop-brain agree.
  */
