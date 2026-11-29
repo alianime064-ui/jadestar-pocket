@@ -15,10 +15,12 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ai.jadestar.pocket.agent.AgentBrain
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -30,12 +32,40 @@ sealed class Msg {
 
 @Composable
 fun ChatScreen() {
+    val ctx = LocalContext.current
     val msgs = remember { mutableStateListOf<Msg>(
-        Msg.Agent("JADE online. Workshop status: not installed yet — grab the modules in Settings, then we cook.")
+        Msg.Agent("JADE online. Drop your API key in Settings and I'm actually awake.")
     ) }
+    val history = remember { mutableStateListOf<AgentBrain.Turn>() }
     var input by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
+
+    fun send() {
+        val t = input.trim()
+        if (t.isEmpty() || busy) return
+        input = ""
+        busy = true
+        msgs.add(Msg.User(t))
+        history.add(AgentBrain.Turn("user", t))
+        scope.launch {
+            msgs.add(Msg.Tool("think", "llm round-trip…"))
+            val reply = AgentBrain.chat(ctx, history)
+            history.add(AgentBrain.Turn("assistant", reply))
+            msgs.add(Msg.Agent("", streaming = true))
+            val idx = msgs.lastIndex
+            // typewriter (fake-stream; real SSE streaming lands with the workshop bridge)
+            var i = 0
+            while (i < reply.length) {
+                i = minOf(reply.length, i + 3)
+                msgs[idx] = Msg.Agent(reply.take(i), streaming = i < reply.length)
+                listState.animateScrollToItem(msgs.lastIndex)
+                delay(8)
+            }
+            busy = false
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         LazyColumn(
@@ -76,30 +106,12 @@ fun ChatScreen() {
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("tell jade what to make…") },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = {
-                    val t = input.trim()
-                    if (t.isNotEmpty()) {
-                        msgs.add(Msg.User(t)); input = ""
-                        scope.launch {
-                            // P0 stub: echo agent; P2 wires the real tool loop
-                            msgs.add(Msg.Tool("plan", "blueprint stub"))
-                            msgs.add(Msg.Agent("", streaming = true))
-                            val reply = "heard: \"$t\". Agent core lands in P2 — for now the Workshop terminal is live if you want to poke around."
-                            val idx = msgs.lastIndex
-                            for (i in 1..reply.length) {
-                                msgs[idx] = Msg.Agent(reply.take(i), streaming = i < reply.length)
-                                listState.animateScrollToItem(msgs.lastIndex)
-                                delay(6)
-                            }
-                        }
-                    }
-                }),
+                keyboardActions = KeyboardActions(onSend = { send() }),
                 singleLine = true
             )
-            IconButton(onClick = {
-                val t = input.trim()
-                if (t.isNotEmpty()) { msgs.add(Msg.User(t)); input = "" }
-            }) { Icon(Icons.Default.Send, "send", tint = MaterialTheme.colorScheme.primary) }
+            IconButton(onClick = { send() }) {
+                Icon(Icons.Default.Send, "send", tint = MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }

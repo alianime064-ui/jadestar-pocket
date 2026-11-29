@@ -97,34 +97,3 @@ fun FilesScreen() {
         }
     }
 }
-
-@Composable
-fun SettingsScreen() {
-    val ctx = LocalContext.current
-    var apiKey by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf(Workshop.status(ctx)) }
-    val scope = rememberCoroutineScope()
-
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("SETTINGS", style = MaterialTheme.typography.titleLarge)
-
-        OutlinedTextField(value = apiKey, onValueChange = { apiKey = it },
-            label = { Text("LLM API key (OpenAI-compatible / Anthropic / Gemini)") },
-            modifier = Modifier.fillMaxWidth(), singleLine = true)
-        Text("Keys stay on-device (app-private storage). Offline on-device brain lands in P4.",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-        HorizontalDivider()
-        Text("WORKSHOP MODULES", style = MaterialTheme.typography.titleMedium)
-        Text(status, fontFamily = FontFamily.Monospace, fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.primary)
-        Button(onClick = {
-            scope.launch {
-                Workshop.install(ctx) { s -> status = s }
-            }
-        }) { Text("Install / repair workshop") }
-        Text("Downloads: Debian rootfs (~1.2GB) · ffmpeg full (~300MB) · python+numpy+PIL (~600MB). Wifi recommended.",
-            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
