@@ -12,10 +12,13 @@ android {
         applicationId = "ai.jadestar.pocket"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.0-p0.2"
+        versionCode = 4
+        versionName = "0.3.1-p0.3.1"
     }
     buildFeatures { compose = true }
+    packaging {
+        jniLibs { useLegacyPackaging = true }  // extract to nativeLibraryDir so ec binary is exec-able
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
