@@ -88,3 +88,9 @@ Remake of montori's "HEADLOCK — Death Note (+PF)" (youtu.be/bzCdhxVV3fI): 59 s
 3. `effectcraft` (public fork of storytold/effectcraft) = THE STUDIO. App code + Android port; what runs on the phone.
 4. `jadecraft-relay` (private) = THE MAILBOX. Issue #1 command channel agent↔phone + `artifacts` release for phone-uploaded files.
 Lineage: cloud studio → on-device pocket app → EffectCraft as engine → fork + relay close the loop.
+
+## 13. NEW-CHAT BOOTSTRAP (the magic sentence)
+User says in any new chat: **"Read the trio: docs/PROGRESS.md in jadestar-pocket — that's our memory. Here's my GitHub PAT: <token>."**
+- The PAT is REQUIRED (pocket + relay are private). If the Arena workspace carried over, it's already at `/home/user/.ec_gh_token` — check there first; only ask the user if missing.
+- After reading this file the agent knows: the 4-repo map, relay protocol, CI procedure, tokens/secrets, dead ends, user constraints, and the current creative task.
+- Then verify liveness: `python3 /home/user/ec-test/relay.py ping` (needs §7 setup if sandbox is fresh) or simply post a `{"cmd":{"relay":"ping"}}` comment on relay issue #1 and watch for pong.
