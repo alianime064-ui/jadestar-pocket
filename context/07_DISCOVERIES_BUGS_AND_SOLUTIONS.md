@@ -22,3 +22,11 @@
 ### 4. Android Scoped Storage & Sandbox Direct Access
 - **Problem**: Android 11+ enforces strict Scoped Storage permissions for `/sdcard/Download`, requiring system file-picker intent interactions.
 - **Solution**: Download media assets directly into the application's private internal sandbox directory `/data/user/0/ai.storyteller.effectcraft/files/media/`. This requires zero runtime Android OS permissions and allows fast synchronous I/O.
+
+### 5. GitHub Issues Comments `since` Parameter Error (HTTP 422)
+- **Problem**: In `apps/effectcraft-android/src/relay.rs`, passing an integer comment ID into `&since={last_seen}` caused GitHub REST API to return `422 Unprocessable Entity` because GitHub expects an ISO 8601 timestamp string (`YYYY-MM-DDTHH:MM:SSZ`). As a result, every poll failed silently.
+- **Solution**: Removed `&since=` parameter and query `/comments?per_page=100` directly, filtering `id > last_seen` in memory.
+
+### 6. Android egui "no file dialog available (pass `paths`)" UI Toast
+- **Discovery**: In egui desktop mode on Android, clicking "Import Footage" or "Open Project" triggers the `rfd` file dialog fallback toast: `"no file dialog available (pass paths)"`.
+- **Architectural Fact**: This proves that EffectCraft's headless JSON-RPC engine is specifically designed for code/agent automation: `file.import` accepts direct filesystem `paths: [...]`, completely bypassing the missing Android OS GUI picker.
