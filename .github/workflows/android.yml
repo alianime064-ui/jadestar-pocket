@@ -107,3 +107,40 @@ jobs:
           name: effectcraft-linux-x86_64
           path: ec/target/release/effectcraft
           if-no-files-found: error
+
+  effectcraft-apk-x86-test:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout EffectCraft fork (source)
+        uses: actions/checkout@v4
+        with:
+          repository: alianime064-ui/effectcraft
+          token: ${{ secrets.EFFECTCRAFT_PAT }}
+          path: ec
+          submodules: recursive
+      - name: Install NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.2.12479018" "platforms;android-34" "build-tools;34.0.0"
+          echo "NDK=$ANDROID_HOME/ndk/27.2.12479018" >> $GITHUB_ENV
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ec
+          key: x86_64-android
+      - name: Install cargo-apk
+        run: cargo install cargo-apk --locked
+      - name: Build x86_64 debug APK (emulator testing)
+        working-directory: ec
+        run: |
+          set -o pipefail
+          export PATH="$(sh scripts/android/ndk-env.sh):$PATH"
+          cargo apk build -p effectcraft-android --target x86_64-linux-android 2>&1 | tail -40
+          ls -la target/debug/apk/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: effectcraft-android-x86_64-debug
+          path: ec/target/debug/apk/effectcraft-android.apk
+          if-no-files-found: error
