@@ -1,0 +1,31 @@
+{
+  "title": "Jujutsu Kaisen — HOLLOW TECHNIQUE: PURPLE",
+  "date": "2026-11-30",
+  "reference": "tiktok @hn3dxtz/7617418863034043669",
+  "duration_seconds": 14.23,
+  "fps": 30.0,
+  "dimensions": [720, 1280],
+  "format": "mp4 (h264 / aac)",
+  "watermark": {
+    "handle": "@jadestar_23",
+    "profile": "anastasia-default",
+    "font": "DejaVuSans",
+    "fill_alpha": 0.34,
+    "shadow_alpha": 0.50,
+    "offset": [2, 2],
+    "position": "bottom-center"
+  },
+  "sauce_stack": [
+    "White exposure flash punches on beat cuts (0.0s, 3.1s, 4.2s, 5.8s, 6.9s, 8.6s, 9.6s, 11.2s)",
+    "Split-tone violet/magenta grade (gamma lift, blue/red boost, green cut)",
+    "Black crush (-0.04 floor)",
+    "Chromatic Aberration RGB split on impact cuts",
+    "Manga halftone texture on climax cut",
+    "Final in-stream baked @jadestar_23 watermark"
+  ],
+  "files": {
+    "mp4": "/home/user/jjk-edit/JJK_HOLLOW_PURPLE_FINAL.mp4",
+    "bytes": 7391925,
+    "sha256": "5a90d2a9c2666781806efb2cb86226c7dcde6b84011f9d835bba1e87c1be0dba"
+  }
+}
