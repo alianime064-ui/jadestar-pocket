@@ -68,6 +68,7 @@ cargo-apk in CI: **v0.10.0** (`cargo install cargo-apk --locked`), ndk-build 0.1
 - Old traps: glibc (use ubuntu-22.04), `pkill -x`, pipefail, fork Actions disabled by default, cargo-apk signing env vars (`CARGO_APK_RELEASE_KEYSTORE[_PASSWORD]`), `#[unsafe(no_mangle)]` on android_main, crates.io API needs UA header.
 
 ## 9. User decisions & standing constraints
+- **DOCUMENTATION LAW (user, 2026-11-30): every problem we fix → save HOW we fixed it. Every discovery — intentional or accidental → save it too. Document whatever needs documenting, with the explanations a fresh agent needs. This file is the externalized brain: it serves the current chat (context relief), new chats (instant onboarding), and the user (nothing lost).**
 - Keep name/branding **EffectCraft** (no rename, not launching publicly).
 - **No UI/UX redesign** — desktop UI as-is on phone; user verified all panels reachable by dragging; agent doesn't care (control channel bypasses UI). Status-bar overlap fix deferred.
 - Icon/splash: upstream unicorn art shipped; user may send own art later → regenerate mipmaps from their PNG, push, rebuild (easy).
