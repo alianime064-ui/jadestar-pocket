@@ -55,8 +55,13 @@ jobs:
           targets: aarch64-linux-android
       - name: Install cargo-apk
         run: cargo install cargo-apk --locked
+      - name: Restore release keystore
+        run: echo "${{ secrets.EC_RELEASE_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/ec-release.keystore"
       - name: Build EffectCraft APK
         working-directory: ec
+        env:
+          CARGO_APK_RELEASE_KEYSTORE: ${{ runner.temp }}/ec-release.keystore
+          CARGO_APK_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.EC_RELEASE_KEYSTORE_PASSWORD }}
         run: |
           set -o pipefail
           export PATH="$(sh scripts/android/ndk-env.sh):$PATH"
