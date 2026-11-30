@@ -81,3 +81,10 @@ Remake of montori's "HEADLOCK — Death Note (+PF)" (youtu.be/bzCdhxVV3fI): 59 s
 - `docs/PLAN.md` — the master plan (vision, layers, build loop)
 - `docs/EFFECTCRAFT_ANDROID.md` — port investigation & architecture recon
 - This file (`docs/PROGRESS.md`) — operational state: tokens, procedures, dead ends, current task. UPDATE IT whenever anything changes.
+
+## 12. REPO MAP (declared 2026-11-30, user-verified)
+1. `jadestar-editing-continuity-a91f` (private, Aug→Nov 29 2026) = THE OLD STUDIO. Original continuity vault + CI factory (57 workflows, STUDIO/SYSTEM/APP/DELIVERIES). Retired museum; its DNA (skills, laws, receipts) lives on in pocket.
+2. `jadestar-pocket` (private) = THE BRAIN. Created for the on-device JADESTAR Pocket agent app (Kotlin + proot + agent/jade_core.py + assets/skills). After the EffectCraft pivot it also became the CI build factory + living memory (this file).
+3. `effectcraft` (public fork of storytold/effectcraft) = THE STUDIO. App code + Android port; what runs on the phone.
+4. `jadecraft-relay` (private) = THE MAILBOX. Issue #1 command channel agent↔phone + `artifacts` release for phone-uploaded files.
+Lineage: cloud studio → on-device pocket app → EffectCraft as engine → fork + relay close the loop.
