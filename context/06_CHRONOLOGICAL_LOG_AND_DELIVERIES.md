@@ -1,11 +1,12 @@
 # 06. CHRONOLOGICAL LOG & DELIVERIES
 
-## 📦 Official Deliveries Registry
+## 📦 Official Deliveries & Releases Registry
 
-| Date | Project Name | Master Output File | SHA-256 Hash | Receipt Location |
-| :--- | :--- | :--- | :--- | :--- |
-| **2026-11-30** | **Lord of the Mysteries: The Clown (Vendetta)** | `LOTM_THE_CLOWN_VENDETTA_FINAL.mp4` | `cd338657be2015cdd87e654b1842f3e073f2661662ed5f5c1cf6ba0dc15e0e59` | `DELIVERIES/2026-11-30_LOTM_THE_CLOWN/receipt.json` |
-| **2026-11-29** | **Jujutsu Kaisen: Hollow Purple** | `JJK_HOLLOW_PURPLE_FINAL.mp4` | `a1b2c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef` | `DELIVERIES/2026-11-29_JJK_HOLLOW_PURPLE/receipt.json` |
+| Date | Release / Deliverable | Target / Master File | Details & Location |
+| :--- | :--- | :--- | :--- |
+| **2026-11-30** | **Stage C Autonomous Media Bridge** | `effectcraft-android.apk` (49.1 MB) | [Release `effectcraft-stageC-bridge`](https://github.com/alianime064-ui/jadestar-pocket/releases/tag/effectcraft-stageC-bridge) |
+| **2026-11-30** | **Lord of the Mysteries: The Clown (Vendetta)** | `LOTM_THE_CLOWN_VENDETTA_FINAL.mp4` | SHA256: `cd338657be2015cdd87e654b1842f3e073f2661662ed5f5c1cf6ba0dc15e0e59` (`DELIVERIES/2026-11-30_LOTM_THE_CLOWN/receipt.json`) |
+| **2026-11-29** | **Jujutsu Kaisen: Hollow Purple** | `JJK_HOLLOW_PURPLE_FINAL.mp4` | Master Edit Deliverable (`DELIVERIES/2026-11-29_JJK_HOLLOW_PURPLE/receipt.json`) |
 
 ---
 
@@ -25,7 +26,8 @@
 - User established strict standing laws: Consensus First, Aspect Ratio Law (Cinematic Wide), Delivery Storage Law, Watermark Contract.
 - Formalized the 2-Stage Editing Workflow in `docs/WORKFLOW_2STAGE.md`.
 
-### Phase 4: Autonomous Inbound Media Bridge
+### Phase 4: Autonomous Inbound Media Bridge (Stage C)
 - Engineered autonomous asset downloader in `relay.rs` using authenticated HTTP streaming from GitHub Releases.
 - Enabled direct push of raw MP4/MP3/PNG files into Android internal app sandbox (`/data/user/0/ai.storyteller.effectcraft/files/media/`).
-- Added in-app `file.import` trigger for automatic timeline insertion.
+- Fixed `ureq 3.x` request dispatch (`send_empty` vs `call`).
+- Built, signed, and published Stage C APK (`effectcraft-stageC-bridge`).
