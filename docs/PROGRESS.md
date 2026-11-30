@@ -61,6 +61,7 @@ cargo-apk in CI: **v0.10.0** (`cargo install cargo-apk --locked`), ndk-build 0.1
 - No `nc` in sandbox — use python sockets for TCP.
 
 ## 8. Dead ends (do NOT retry)
+- **YouTube from the sandbox (2026-11-30)**: IP-level bot wall on datacenter IPs — nightly yt-dlp 2026.11.24.232653 + all player clients (default/android/tv/web_safari/android_vr/mweb/tv_simply) all hit "Sign in to confirm you're not a bot". Invidious instances 403, cobalt API needs JWT. **Workaround: user downloads on the phone (cobalt.tools in browser) and attaches the file or drops it in Google Drive (connector on).** Future: phone-side yt-dlp in the pocket workshop.
 - **Appetize + wgpu**: Vulkan no adapters; GLES eglCreateWindowSurface BadAlloc; arm64 & x86_64, Android 15/17. Their emulator GPU translator is incompatible. Future option if needed: Firebase Test Lab.
 - Private-repo `browser_download_url` 404s — use assets API (see §3).
 - ureq feature `tls-rustls` doesn't exist (builds fail) — `rustls` is in defaults.
