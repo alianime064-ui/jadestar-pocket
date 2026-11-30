@@ -6,34 +6,21 @@
 
 ## 📚 Vault Contents
 
-1. [01_MISSION_AND_STANDING_LAWS.md](01_MISSION_AND_STANDING_LAWS.md)
-   - Core Mission & Purpose (Mobile Agent Video Editor)
-   - Standing Operational Laws (Consensus, Storage, Aspect Ratio, Watermark, etc.)
+### Core Architecture & Laws
+1. [01_MISSION_AND_STANDING_LAWS.md](01_MISSION_AND_STANDING_LAWS.md) — Core Mission & All 8 Standing Laws
+2. [02_ARCHITECTURE_AND_4_REPOS.md](02_ARCHITECTURE_AND_4_REPOS.md) — 4-Repo Lineage, Secrets & Build System
+3. [03_AUTONOMOUS_MEDIA_BRIDGE.md](03_AUTONOMOUS_MEDIA_BRIDGE.md) — Inbound Media Transfer Engine & Protocol
+4. [04_EFFECTCRAFT_ENGINE_AND_RELAY_PROTOCOL.md](04_EFFECTCRAFT_ENGINE_AND_RELAY_PROTOCOL.md) — JSON-RPC API & Vulkan Pipeline
+5. [05_TWO_STAGE_EDITING_WORKFLOW.md](05_TWO_STAGE_EDITING_WORKFLOW.md) — 2-Stage Pipeline (Cloud Prep ➔ On-Device Edit)
 
-2. [02_ARCHITECTURE_AND_4_REPOS.md](02_ARCHITECTURE_AND_4_REPOS.md)
-   - 4-Repo Lineage & Responsibilities (`jadestar-pocket`, `effectcraft`, `jadecraft-relay`, `continuity-a91f`)
-   - Credentials, Secrets & Build Architecture
-
-3. [03_AUTONOMOUS_MEDIA_BRIDGE.md](03_AUTONOMOUS_MEDIA_BRIDGE.md)
-   - Detailed Specification of Inbound Media Transfer Pipeline
-   - Background Polling, ureq HTTP Binary Streaming & On-Device Sandbox Storage
-
-4. [04_EFFECTCRAFT_ENGINE_AND_RELAY_PROTOCOL.md](04_EFFECTCRAFT_ENGINE_AND_RELAY_PROTOCOL.md)
-   - In-App Control Protocol (`127.0.0.1:9877` JSON-RPC)
-   - EffectCraft Engine Architecture (Vulkan, `wgpu`, `egui`, `craft-video`)
-   - API Reference for Compositions, Layers, Keyframes, Effects & Render Queue
-
-5. [05_TWO_STAGE_EDITING_WORKFLOW.md](05_TWO_STAGE_EDITING_WORKFLOW.md)
-   - Stage 1: Cloud Preparation & Media Curation
-   - Autonomous Transfer to Device Sandbox
-   - Stage 2: Direct On-Device Assembly, GPU Grading & Export
-
-6. [06_CHRONOLOGICAL_LOG_AND_DELIVERIES.md](06_CHRONOLOGICAL_LOG_AND_DELIVERIES.md)
-   - Historical Milestone Ledger
-   - Official Master Edit Deliveries & SHA-256 Receipt Registry
-
-7. [07_DISCOVERIES_BUGS_AND_SOLUTIONS.md](07_DISCOVERIES_BUGS_AND_SOLUTIONS.md)
-   - Catalog of Resolved Technical Gotchas, Compiler Errors & Optimizations
+### Production Intelligence & Quality Systems
+6. [06_CHRONOLOGICAL_LOG_AND_DELIVERIES.md](06_CHRONOLOGICAL_LOG_AND_DELIVERIES.md) — Release Ledger & SHA-256 Receipts
+7. [07_DISCOVERIES_BUGS_AND_SOLUTIONS.md](07_DISCOVERIES_BUGS_AND_SOLUTIONS.md) — Catalog of Resolved Technical Issues
+8. [08_WATERMARK_PROFILES_SPEC.md](08_WATERMARK_PROFILES_SPEC.md) — Anastasia Default & Elevated Subtle Formulas
+9. [09_CREATIVE_EDITING_PLAYBOOK.md](09_CREATIVE_EDITING_PLAYBOOK.md) — Pacing, Audio Layering & Velocity Ramping
+10. [10_COMMUNITY_EFFECTS_AND_RECIPES.md](10_COMMUNITY_EFFECTS_AND_RECIPES.md) — Glow, Shake, Flash & RSMB GPU Recipes
+11. [11_FAILURE_MEMORY_AND_POSTMORTEMS.md](11_FAILURE_MEMORY_AND_POSTMORTEMS.md) — Historical Anti-Patterns & Traps to Avoid
+12. [12_SOCIAL_CAPTIONS_DOCTRINE.md](12_SOCIAL_CAPTIONS_DOCTRINE.md) — Caption A / Caption B Post Generation Rules
 
 ---
 *Maintained and updated constantly by the JadeStar Editing Agent.*
