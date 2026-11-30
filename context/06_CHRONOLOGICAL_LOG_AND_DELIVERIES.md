@@ -31,3 +31,9 @@
 - Enabled direct push of raw MP4/MP3/PNG files into Android internal app sandbox (`/data/user/0/ai.storyteller.effectcraft/files/media/`).
 - Fixed `ureq 3.x` request dispatch (`send_empty` vs `call`).
 - Built, signed, and published Stage C APK (`effectcraft-stageC-bridge`).
+
+### Phase 5: Developer Diagnostics & Crash Reporting (Queued for Next Update)
+- Goal: Implement `diagnostics.rs` in `effectcraft-android`.
+- Intercept Rust panics and NDK crashes via `std::panic::set_hook` with symbolicated backtraces.
+- Implement a 50-event rolling in-memory breadcrumb ring buffer to record recent operations prior to errors.
+- Automatically serialize crash dumps to `/data/user/0/.../crashes/` and push diagnostic tickets to GitHub Issues via the relay.
