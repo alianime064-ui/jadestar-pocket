@@ -97,3 +97,11 @@ User says in any new chat: **"Read the trio: docs/PROGRESS.md in jadestar-pocket
 - The PAT is REQUIRED (pocket + relay are private). If the Arena workspace carried over, it's already at `/home/user/.ec_gh_token` — check there first; only ask the user if missing.
 - After reading this file the agent knows: the 4-repo map, relay protocol, CI procedure, tokens/secrets, dead ends, user constraints, and the current creative task.
 - Then verify liveness: `python3 /home/user/ec-test/relay.py ping` (needs §7 setup if sandbox is fresh) or simply post a `{"cmd":{"relay":"ping"}}` comment on relay issue #1 and watch for pong.
+
+
+## 14. TWO-STAGE WORKFLOW & ASPECT RATIO LAW (2026-11-30)
+1. **The 2-Stage Architecture**:
+   - **Stage 1 (Plan & Gather)**: Concept, audio lock, automated clip hunt (aniclips/sakuga), wide-shot inspection, contact sheet audits.
+   - **Stage 2 (Build & Deliver)**: Timeline assembly, sauce stack, Anastasia `@jadestar_23` watermark, in-app device verification, release delivery + receipts.
+2. **Aspect Ratio Law (User Direct)**: **Cinematic Wide only** (16:9 native anime presentation or 2.35:1 letterbox). Strictly NO 9:16 vertical TikTok crops.
+3. **App Lifecycle**: App must be in the **FOREGROUND** (screen on) during live relay execution.
