@@ -69,6 +69,7 @@ cargo-apk in CI: **v0.10.0** (`cargo install cargo-apk --locked`), ndk-build 0.1
 - Old traps: glibc (use ubuntu-22.04), `pkill -x`, pipefail, fork Actions disabled by default, cargo-apk signing env vars (`CARGO_APK_RELEASE_KEYSTORE[_PASSWORD]`), `#[unsafe(no_mangle)]` on android_main, crates.io API needs UA header.
 
 ## 9. User decisions & standing constraints
+- **DELIVERY STORAGE LAW (user, 2026-11-30): Master edits are NEVER kept only in the temporary workspace. Always publish finished master edits to GitHub Releases (in repo releases) and/or upload directly to Google Drive.**
 - **CONSENSUS FIRST (user, 2026-11-30): During discussions or when the user sends an idea/message, DO NOT execute or apply actions until we explicitly agree on it.**
 - **DOCUMENTATION LAW (user, 2026-11-30): every problem we fix → save HOW we fixed it. Every discovery — intentional or accidental → save it too. Document whatever needs documenting, with the explanations a fresh agent needs. This file is the externalized brain: it serves the current chat (context relief), new chats (instant onboarding), and the user (nothing lost).**
 - Keep name/branding **EffectCraft** (no rename, not launching publicly).
