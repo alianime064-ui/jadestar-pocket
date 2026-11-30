@@ -1,0 +1,36 @@
+{
+  "title": "Lord of the Mysteries \u2014 THE CLOWN (Vendetta Phonk Edit)",
+  "date": "2026-11-30",
+  "track": "MUPP & Sadfriendd \u2014 Vendetta! (High energy phonk drop)",
+  "duration_seconds": 14.5,
+  "fps": 30.0,
+  "dimensions": [
+    720,
+    1280
+  ],
+  "format": "mp4 (h264 / aac)",
+  "watermark": {
+    "handle": "@jadestar_23",
+    "profile": "anastasia-default",
+    "font": "DejaVuSans",
+    "fill_alpha": 0.34,
+    "shadow_alpha": 0.5,
+    "offset": [
+      2,
+      2
+    ],
+    "position": "bottom-center"
+  },
+  "sauce_stack": [
+    "Victorian Crimson / Amber Gothic split-tone grade",
+    "White exposure flash punches on phonk 808 beat kicks",
+    "Chromatic aberration RGB split on revolver/gunshot moments",
+    "Manga halftone texture overlay on The Fool revelation climax",
+    "Canonical Anastasia @jadestar_23 watermark (final in-stream bake)"
+  ],
+  "files": {
+    "mp4": "/home/user/lotm_edit/LOTM_THE_CLOWN_VENDETTA_FINAL.mp4",
+    "bytes": 5384719,
+    "sha256": "cd338657be2015cdd87e654b1842f3e073f2661662ed5f5c1cf6ba0dc15e0e59"
+  }
+}
