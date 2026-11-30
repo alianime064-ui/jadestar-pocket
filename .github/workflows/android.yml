@@ -36,6 +36,7 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
 
   effectcraft-apk:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,6 +54,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ec
+          cache-targets: "false"
       - name: Install cargo-apk
         run: cargo install cargo-apk --locked
       - name: Restore release keystore
@@ -74,7 +79,7 @@ jobs:
           if-no-files-found: error
 
   effectcraft-linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout EffectCraft fork (source)
         uses: actions/checkout@v4
@@ -84,6 +89,9 @@ jobs:
           path: ec
           submodules: recursive
       - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ec
       - name: Install Linux build deps (upstream ci.yml set)
         run: |
           sudo apt-get update -y
