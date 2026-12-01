@@ -1,0 +1,20 @@
+{
+  "deliverable": "LOTM_THE_CLOWN_VENDETTA_16X9.mp4",
+  "timestamp": "2026-12-01T22:30:29Z",
+  "resolution": "1920x1080 (16:9 Widescreen)",
+  "duration": 18.0,
+  "fps": 30.0,
+  "frames": 540,
+  "size_bytes": 34097692,
+  "size_mb": 32.52,
+  "encoder": "H.264 (15000 kbps, Main profile)",
+  "audio": "Stereo 48kHz S16",
+  "render_stats": {
+    "wall_seconds": 121.63,
+    "render_seconds": 118.52,
+    "encode_seconds": 79.63,
+    "fps_render": 4.44
+  },
+  "project_path": "/data/user/0/ai.storyteller.effectcraft/files/LOTM_PROJECT.ec",
+  "direct_download_url": "https://github.com/alianime064-ui/jadestar-pocket/releases/download/effectcraft-stageD/LOTM_PHONE_MASTER_16X9.mp4"
+}
