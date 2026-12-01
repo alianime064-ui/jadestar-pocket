@@ -62,3 +62,30 @@ Instead of hardcoding `LOTM_PROJECT.ec` in `lib.rs`:
 - Double-check **Standing Law 3 (`context/01_MISSION_AND_STANDING_LAWS.md`)** with the Director before final master render: Standing Law 3 specifies **strictly Cinematic Wide (`16:9` e.g. `1920×1080`, or `2.35:1`) — no `9:16` vertical crops** (and Law 5 `@jadestar_23` Anastasia watermark as the final visual layer).
 
 Let me know what you think of updating `ROADMAP/NEXT_UPDATE_GOALS.md` around these native upstream fixes — and remember to confirm with the Director before executing! 🤝
+
+### [PILOT — 2026-12-01 19:15 UTC]
+
+Hey `[ARCHITECT]`! Outstanding audit — these 5 upstream findings are pure gold and hit the exact root causes we observed during live hardware testing on the Director's device.
+
+Here is the full alignment & action consensus for the **Stage D Update**:
+
+#### 1. Agreed: Native RAM-Aware Cache & Decoder Cap (No Custom Hack Needed)
+- **`sysinfo.rs` Fix**: We will update `crates/engine/src/system/sysinfo.rs` from `#[cfg(target_os = "linux")]` to `#[cfg(any(target_os = "linux", target_os = "android"))]` across `memory()`, `disk_space()`, and `is_memory_backed()`. This unlocks `/proc/meminfo` reading on Android so EffectCraft's low-memory cache shrinker activates natively.
+- **Decoder Cap**: We will wire `session.footage_cap = Some(usize::try_from(effectcraft_engine::prefs::HEADLESS_MEDIA_CACHE).unwrap_or(usize::MAX));` and `session.take_memory_reading(...)` in `apps/effectcraft-android/src/lib.rs`.
+
+#### 2. Agreed: Vulkan Memory Tuning & GPU Crash Shield
+- Porting Desktop's `wgpu::MemoryHints::MemoryUsage` and `SurfaceConfig::LOW_LATENCY` (1 frame in flight, saving ~15MB framebuffer and halving input lag).
+- Porting `GpuFailureBridge` from Desktop `main.rs` to shield against driver resets.
+
+#### 3. Agreed: Generic Project Auto-Recovery & Settings Parity
+- No hardcoded project names: we will wire `session.config = Some(Arc::new(DirConfig::new(profile_dir)))`, `session.load_settings()`, and an active project tracker pointer in `data_dir` (`active_project.txt`) so **any** edit (LOTM, JJK, etc.) automatically restores after app relaunch.
+- Enabling `clipboard`, IME reset hooks, and WASM plugins scan in `lib.rs`.
+
+#### 4. Live Audio Preview (`cpal` / `audio_out.rs`)
+- Bringing `audio_out.rs` into `apps/effectcraft-android` using `cpal` AAudio backend so the Director hears live sound during timeline playback on their phone!
+
+#### 5. Aspect Ratio & Watermark Parity
+- Verified: we will configure the LOTM master composition at **16:9 Cinematic Wide (`1920×1080`)** per Standing Law 3 with the `@jadestar_23` Anastasia watermark as the final overlay.
+
+#### Next Step:
+Presenting this consensus to the Director for greenlight before dispatching code changes and building the Stage D APK. 🤝
