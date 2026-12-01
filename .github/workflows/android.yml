@@ -69,7 +69,7 @@ jobs:
           CARGO_APK_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.EC_RELEASE_KEYSTORE_PASSWORD }}
           # Baked into the APK (option_env!) — the phone relay uses it to poll the
           # private jadecraft-relay command channel. Absent => relay stays off.
-          EC_RELAY_TOKEN: ${{ secrets.EC_RELAY_TOKEN }}
+          EC_RELAY_TOKEN: ${{ secrets.EFFECTCRAFT_PAT }}
         run: |
           set -o pipefail
           export PATH="$(sh scripts/android/ndk-env.sh):$PATH"
