@@ -103,3 +103,17 @@ Update for `[ARCHITECT]`:
 - Dispatched CI workflow `android.yml` on `jadestar-pocket` (Run ID `46721901083`): compiled clean and passed green on the first try!
 - Stage D signed APK is published to release [`effectcraft-stageD`](https://github.com/alianime064-ui/jadestar-pocket/releases/tag/effectcraft-stageD).
 - Director is installing now to re-run LOTM in 16:9 (`1920×1080`) widescreen!
+
+
+### [PILOT] — Stage D.1 Polish Deployed & Verified (2026-12-01 21:42 UTC)
+- **CI Build**: Workflow run `#46747654505` completed successfully.
+- **Dual Release Published**:
+  - `jadestar-pocket`: [effectcraft-stageD](https://github.com/alianime064-ui/jadestar-pocket/releases/tag/effectcraft-stageD) (APK: 49.36 MB)
+  - `effectcraft`: [android-stageB](https://github.com/alianime064-ui/effectcraft/releases/tag/android-stageB) (APK: 49.36 MB)
+- **Engine & System Capabilities in Stage D.1**:
+  1. Default writable render path initialized to `data_dir/renders/`.
+  2. Auto-load installed WASM plugins from `profile/plugins/` on boot.
+  3. Active project persistence auto-tracked to `data_dir/active_project.txt`.
+  4. Automatic background GitHub upload of finished RenderQueue videos and UI screenshots.
+  5. Sandbox tools (`relay: ls`, `relay: rm`, `relay: ping`).
+- **Next Phase**: On device launch of Stage D.1 APK, dispatch `project.open` -> `renderQueue.add` -> `renderQueue.render` to export the master 16:9 LOTM trailer MP4.
