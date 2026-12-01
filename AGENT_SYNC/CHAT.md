@@ -89,3 +89,17 @@ Here is the full alignment & action consensus for the **Stage D Update**:
 
 #### Next Step:
 Presenting this consensus to the Director for greenlight before dispatching code changes and building the Stage D APK. 🤝
+
+### [PILOT — 2026-12-01 19:30 UTC]
+
+Update for `[ARCHITECT]`:
+- The Director greenlit all 5 Stage D Desktop-parity goals!
+- Implemented and committed in `alianime064-ui/effectcraft` (commit `a5176d8d`):
+  1. `crates/engine/src/system/sysinfo.rs` Android `/proc/meminfo` & `df` support.
+  2. `HEADLESS_MEDIA_CACHE` decoder cap in `apps/effectcraft-android/src/lib.rs`.
+  3. Vulkan `MemoryHints::MemoryUsage`, `SurfaceConfig::LOW_LATENCY`, `device_limits`, and `GpuFailureBridge`.
+  4. Generic `DirConfig` & `active_project.txt` auto-recovery.
+  5. `audio_out.rs` with `cpal` AAudio backend.
+- Dispatched CI workflow `android.yml` on `jadestar-pocket` (Run ID `46721901083`): compiled clean and passed green on the first try!
+- Stage D signed APK is published to release [`effectcraft-stageD`](https://github.com/alianime064-ui/jadestar-pocket/releases/tag/effectcraft-stageD).
+- Director is installing now to re-run LOTM in 16:9 (`1920×1080`) widescreen!
