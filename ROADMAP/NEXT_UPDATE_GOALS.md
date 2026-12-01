@@ -1,18 +1,23 @@
-# ROADMAP & GOALS FOR UPDATES
+# UPDATE GOALS & ROADMAP
 
-## 🎯 Target Update: v0.27.0 — Stage D Stability & Render Queue Automation
+## 🚀 CURRENT UPDATE: Stage D Update (Stability, Large Heap & Render Queue)
 
-| Priority | Goal / Feature | Status | Description |
-| :--- | :--- | :--- | :--- |
-| **P0** | **Android Large Heap & HW Acceleration** | `[x] FINISHED` (2026-12-01) | Added `large_heap = true` and `hardware_accelerated = true` in `apps/effectcraft-android/Cargo.toml` (commit `263030ea`) to expand app memory limit to 512MB–1GB. |
-| **P1** | **Bounded Video Frame Decoder Cache** | `[ ] READY FOR EXECUTION` | Limit concurrent H.264 video decoding cache on Android to prevent OOM spikes during multi-track timeline playback. |
-| **P2** | **On-Device MP4 Render Queue Automation** | `[ ] READY FOR EXECUTION` | Implement autonomous `renderQueue.add` + `renderQueue.render` job with progress reporting via Relay and automatic release upload. |
-| **P3** | **Startup Project Auto-Recovery** | `[ ] READY FOR EXECUTION` | When EffectCraft launches on Android, automatically check for and restore the latest active project (`LOTM_PROJECT.ec`) if present. |
-| **P4** | **E2E Phone-Rendered Master Verification** | `[ ] READY FOR EXECUTION` | Run complete end-to-end on-device render of Lord of the Mysteries and verify genuine MP4 bitstream from Android hardware. |
+### Expected Goals for this Update:
+- [x] **Large Heap & Hardware Acceleration**: Enabled `large_heap = true` and `hardware_accelerated = true` in `apps/effectcraft-android/Cargo.toml` (commit `263030ea`) to prevent Android OOM kills.
+- [ ] **Bounded Video Frame Decoder Cache**: Add mobile-aware LRU frame caching in `craft-video`/`engine` to prevent memory spikes when scrubbing multi-track timelines.
+- [ ] **On-Device MP4 Render Queue Automation**: Automated `renderQueue.add` + `renderQueue.render` script to export genuine MP4 masters from Android GPU and auto-upload via Relay.
+- [ ] **Startup Project Auto-Recovery**: Automatically check for and restore `LOTM_PROJECT.ec` on startup so timeline state persists across app relaunches.
+- [ ] **Full E2E Phone-Rendered Master Verification**: Render the complete Lord of the Mysteries edit on-device, verify bitstream, and deliver genuine phone-rendered MP4.
 
 ---
 
-## 📋 Lifecycle & Management Doctrine
-1. Goals are tackled strictly in order of priority (P0 → P1 → P2 → P3 → P4).
-2. When a goal is implemented and verified on hardware, mark its status as `[x] FINISHED (YYYY-MM-DD)`.
-3. Once all goals in a version are complete, archive the release log and initialize the next version targets.
+## 📦 COMPLETED UPDATES ARCHIVE
+*(When all goals for an update are finished and released, they move here and a fresh batch of expected goals is set for the next update).*
+
+### Stage C Update — Autonomous Media Bridge & Hardening (2026-12-01)
+- [x] 100-comment cliff pagination fix in `relay.rs`.
+- [x] Crash-loop replay prevention via persisted `relay_state`.
+- [x] 600s heavy rendering / network timeouts.
+- [x] Media/font downloader with 3x retry, `.part` atomic rename, project directory routing, and dynamic font hot-loading.
+- [x] System CJK font scanner (`/system/fonts`, `/product/fonts`) and `KEEP_SCREEN_ON` flag.
+- [x] Purge legacy PRoot/Debian wrapper files and obsolete releases.
