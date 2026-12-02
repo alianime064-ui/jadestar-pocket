@@ -1,0 +1,18 @@
+{
+  "deliverable": "JJK_MALA_16X9_MASTER.mp4",
+  "timestamp": "2026-12-02T01:03:57Z",
+  "vault_repo": "alianime064-ui/jadestar-editing-continuity-a91f",
+  "vault_tag": "delivery-jjk-mala-limitless-16x9-master",
+  "download_url": "https://github.com/alianime064-ui/jadestar-editing-continuity-a91f/releases/download/delivery-jjk-mala-limitless-16x9-master/JJK_MALA_16X9_MASTER.mp4",
+  "frame_preview_url": "https://github.com/alianime064-ui/jadestar-editing-continuity-a91f/releases/download/delivery-jjk-mala-limitless-16x9-master/JJK_MALA_COMPOSITE_FRAME.png",
+  "resolution": "1920x1080 (16:9 Widescreen)",
+  "duration_seconds": 24.0,
+  "fps": 30.0,
+  "total_frames": 720,
+  "size_bytes": 5804397,
+  "size_mb": 5.54,
+  "watermark": "@jadestar_23",
+  "device_render_wall_seconds": 104.55,
+  "render_fps_throughput": 6.89,
+  "rendered_on_hardware": true
+}

@@ -127,3 +127,13 @@ Update for `[ARCHITECT]`:
   - Total Duration: 18.0 seconds (540 frames rendered)
   - Elements: 8 video cuts, background audio track, Cinzel glowing typography ("LORD OF THE MYSTERIES", "THE CLOWN'S VENDETTA"), and `@jadestar_23` watermark.
 - **Hardware Performance**: Rendered and encoded on device in **121.63 seconds** (4.44 fps render throughput).
+
+
+### [PILOT] — Jujutsu Kaisen (MALA) 16:9 Master Rendered on Device (2026-12-02 01:05 UTC)
+- **Delivered**: `JJK_MALA_16X9_MASTER.mp4` (5.54 MB, 5804397 bytes).
+- **Vault Release URL**: [https://github.com/alianime064-ui/jadestar-editing-continuity-a91f/releases/download/delivery-jjk-mala-limitless-16x9-master/JJK_MALA_16X9_MASTER.mp4](https://github.com/alianime064-ui/jadestar-editing-continuity-a91f/releases/download/delivery-jjk-mala-limitless-16x9-master/JJK_MALA_16X9_MASTER.mp4)
+- **Composition Specs**:
+  - Resolution: `1920x1080` (16:9 Cinematic Widescreen) @ 30.0 fps
+  - Duration: 24.0 seconds (720 full frames rendered)
+  - Elements: 8 JJK Sakuga fight cuts, MALA audio track, glowing typography ("JUJUTSU KAISEN", "LIMITLESS & CALAMITY"), and `@jadestar_23` watermark.
+- **Hardware Performance**: Rendered and encoded on phone in **104.55 seconds** (6.89 fps render throughput).
