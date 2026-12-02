@@ -1,3 +1,6 @@
+permissions:
+  contents: write
+
 name: effectcraft-builds
 on:
   push:
@@ -52,11 +55,16 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK_SIGNED"
           mv "$APK_SIGNED" "$APK_RAW"
           ls -la target/release/apk/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: effectcraft-android-apk
-          path: ec/target/release/apk/effectcraft-android.apk
-          if-no-files-found: error
+      - name: Publish latest studio APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="effectcraft-latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ec/target/release/apk/effectcraft-android.apk --clobber
+          else
+            gh release create "$TAG"               ec/target/release/apk/effectcraft-android.apk               --title "EffectCraft Studio — Latest Build"               --notes "Continuous build for internal studio operations & relay."
+          fi
 
   effectcraft-linux:
     runs-on: ubuntu-22.04
@@ -82,8 +90,11 @@ jobs:
           set -o pipefail
           cargo build --release -p effectcraft --bin effectcraft 2>&1 | tail -40
           ls -la target/release/effectcraft
-      - uses: actions/upload-artifact@v4
-        with:
-          name: effectcraft-linux-x86_64
-          path: ec/target/release/effectcraft
-          if-no-files-found: error
+      - name: Publish latest Linux binary to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="effectcraft-latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ec/target/release/effectcraft --clobber
+          fi
