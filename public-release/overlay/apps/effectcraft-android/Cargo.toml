@@ -65,3 +65,6 @@ max_sdk_version = 32
 [[package.metadata.android.uses_permission]]
 name = "android.permission.WRITE_EXTERNAL_STORAGE"
 max_sdk_version = 28
+
+[lints]
+

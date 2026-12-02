@@ -31,6 +31,18 @@ git -C "$OUT_DIR" submodule update --init --recursive
 rm -rf "$OUT_DIR/.git"
 rm -rf "$OUT_DIR/docs/brand"
 
+# Point header.rs at the open-licensed EffectCraft app icon (MIT OR Apache-2.0) instead of
+# the removed trademarked docs/brand/artcraft-mark.png.
+python3 - "$OUT_DIR/crates/ui-egui/src/header.rs" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+src = p.read_text()
+old = '../../../docs/brand/artcraft-mark.png'
+new = '../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.effectcraft.png'
+assert old in src, f"expected {old} in {p}"
+p.write_text(src.replace(old, new, 1))
+PY
+
 # Replace upstream ArtCraft-internal CI workflows with the standalone Android CI/Release workflow.
 rm -rf "$OUT_DIR/.github/workflows"
 mkdir -p "$OUT_DIR/.github/workflows"
