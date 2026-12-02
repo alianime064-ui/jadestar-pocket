@@ -1,0 +1,56 @@
+{
+  "$schema": "https://effectcraft.org/schemas/vfx-recipes-v1.json",
+  "version": "1.0.0",
+  "name": "EffectCraft Anime VFX Recipes",
+  "description": "Native shader effect parameters for anime AMV action styling",
+  "recipes": {
+    "chromatic_aberration_pulse": {
+      "shader": "effectcraft::effects::chromatic_aberration",
+      "description": "RGB channel separation that spikes on the snare hit and fades over 6 frames",
+      "params": {
+        "red_offset": [-6.0, 0.0],
+        "blue_offset": [6.0, 0.0],
+        "decay": "exponential_ease_out",
+        "duration_frames": 6
+      }
+    },
+    "fisheye_impact_punch": {
+      "shader": "effectcraft::effects::lens_distortion",
+      "description": "CC Lens radial bulge on sword strike or punch contact",
+      "params": {
+        "distortion": 0.45,
+        "scale": 1.15,
+        "center": [0.5, 0.5],
+        "duration_frames": 8
+      }
+    },
+    "manga_impact_frame": {
+      "shader": "effectcraft::effects::threshold_invert",
+      "description": "High contrast black and white strobe frame on peak collision",
+      "params": {
+        "threshold": 0.55,
+        "invert": true,
+        "duration_frames": 2
+      }
+    },
+    "curse_edge_glow": {
+      "shader": "effectcraft::effects::directional_glow",
+      "description": "Electric edge glow for cursed energy aura (Gojo/Sukuna)",
+      "params": {
+        "color_rgba": [0.15, 0.65, 1.0, 1.0],
+        "radius": 14.0,
+        "intensity": 2.2,
+        "blend_mode": "screen"
+      }
+    },
+    "cinematic_film_grain": {
+      "shader": "effectcraft::effects::film_grain",
+      "description": "Fine 35mm organic film grain to unify mismatched video cut sources",
+      "params": {
+        "amount": 0.08,
+        "grain_size": 1.2,
+        "colored": false
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://effectcraft.org/schemas/velocity-presets-v1.json",
+  "version": "1.0.0",
+  "name": "EffectCraft Pro After Effects Velocity Curves",
+  "description": "Standardized Bezier curve profiles for snappy anime AMV motion and camera transitions",
+  "curves": {
+    "pop_in_snappy": {
+      "description": "Explosive entrance in first 15% of duration, smooth slow drift out",
+      "bezier": {
+        "p0": [0.0, 0.0],
+        "p1": [0.10, 1.0],
+        "p2": [0.25, 1.0],
+        "p3": [1.0, 1.0]
+      },
+      "typical_duration_ms": 600,
+      "scale_range": [1.18, 1.00],
+      "use_case": "Standard action scene entrance after cut"
+    },
+    "smooth_whip_in": {
+      "description": "Accelerates from rest into maximum velocity right at the cut boundary",
+      "bezier": {
+        "p0": [0.0, 0.0],
+        "p1": [0.70, 0.0],
+        "p2": [0.95, 0.35],
+        "p3": [1.0, 1.0]
+      },
+      "typical_duration_ms": 400,
+      "use_case": "Pre-transition camera whip"
+    },
+    "smooth_whip_out": {
+      "description": "Receives maximum velocity from cut boundary and smooths out to rest",
+      "bezier": {
+        "p0": [0.0, 0.0],
+        "p1": [0.05, 0.65],
+        "p2": [0.30, 1.0],
+        "p3": [1.0, 1.0]
+      },
+      "typical_duration_ms": 400,
+      "use_case": "Post-transition camera catch"
+    },
+    "stutter_impact": {
+      "description": "Sudden stop on hit, micro-freeze for 2 frames, explosive release",
+      "keyframes": [
+        { "t": 0.00, "val": 1.00, "ease": "linear" },
+        { "t": 0.30, "val": 1.00, "ease": "hold" },
+        { "t": 0.38, "val": 1.12, "ease": "fast_out" },
+        { "t": 0.60, "val": 1.02, "ease": "smooth" },
+        { "t": 1.00, "val": 1.00, "ease": "smooth" }
+      ],
+      "use_case": "Heavy Black Flash punches and sword clashes"
+    },
+    "reverse_rubberband": {
+      "description": "Micro pull-back before explosive forward launch",
+      "keyframes": [
+        { "t": 0.00, "val": 1.00 },
+        { "t": 0.20, "val": 0.95 },
+        { "t": 0.45, "val": 1.20 },
+        { "t": 1.00, "val": 1.00 }
+      ],
+      "use_case": "Anticipation before arrow release or sonic dash"
+    },
+    "cinematic_drift": {
+      "description": "Subtle 3.5% scale push over 2.5-4.0s for atmospheric dialogue or eye closeups",
+      "bezier": {
+        "p0": [0.0, 0.0],
+        "p1": [0.33, 0.33],
+        "p2": [0.66, 0.66],
+        "p3": [1.0, 1.0]
+      },
+      "scale_range": [1.00, 1.04],
+      "use_case": "Atmospheric intros and slow character moments"
+    }
+  }
+}
