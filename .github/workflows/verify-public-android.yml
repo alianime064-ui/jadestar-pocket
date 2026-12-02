@@ -9,8 +9,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Uses the exact job id, runner, toolchain, and `ec` workspace path as `main` so
-  # Swatinem/rust-cache restores the prebuilt 500-crate Android release dependency graph.
   effectcraft-apk:
     runs-on: ubuntu-latest
     steps:
@@ -35,6 +33,7 @@ jobs:
         with:
           workspaces: ec
           cache-targets: "true"
+          save-if: "true"
 
       - name: Install cargo-apk
         run: cargo install cargo-apk --locked
@@ -42,16 +41,20 @@ jobs:
       - name: Build & verify public EffectCraft APK (zero INTERNET permission)
         working-directory: ec
         run: |
-          set -o pipefail
           export PATH="$(sh scripts/android/ndk-env.sh):$PATH"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$PWD/scripts/android/ndk-link.sh"
-          cargo apk build --release -p effectcraft-android
+          if ! cargo apk build --release -p effectcraft-android > /tmp/apk-build.log 2>&1; then
+            tail -n 120 /tmp/apk-build.log
+            python3 -c "import pathlib; s=chr(10).join(pathlib.Path('/tmp/apk-build.log').read_text(errors='replace').splitlines()[-80:]).replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print(f'::error title=apk-rustc::{s}')"
+            exit 1
+          fi
+          tail -n 30 /tmp/apk-build.log
           RAW_APK="target/release/apk/effectcraft-android.apk"
           PERMS="$("$ANDROID_HOME/build-tools/34.0.0/aapt2" dump permissions "$RAW_APK")"
           echo "=== APK Manifest Permissions ==="
           echo "$PERMS"
           if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
-            echo "FAIL: public APK contains INTERNET permission!" >&2
+            echo "::error title=manifest::APK contains INTERNET permission"
             exit 1
           fi
           echo "$PERMS" | grep -q "android.permission.READ_MEDIA_VIDEO"
@@ -80,6 +83,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ec
+          save-if: "true"
 
       - name: Install Linux build deps
         run: |
@@ -89,5 +93,9 @@ jobs:
       - name: Run unit tests & Clippy on public Android crate
         working-directory: ec
         run: |
-          cargo test --release -p effectcraft-android
-          cargo clippy --release -p effectcraft-android --lib -- -D warnings
+          if ! (cargo test --release -p effectcraft-android && cargo clippy --release -p effectcraft-android --lib -- -D warnings) > /tmp/linux-check.log 2>&1; then
+            tail -n 120 /tmp/linux-check.log
+            python3 -c "import pathlib; s=chr(10).join(pathlib.Path('/tmp/linux-check.log').read_text(errors='replace').splitlines()[-80:]).replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print(f'::error title=linux-rustc::{s}')"
+            exit 1
+          fi
+          tail -n 40 /tmp/linux-check.log

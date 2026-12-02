@@ -126,14 +126,16 @@ mod host {
             self.app.ui(ui, frame);
 
             let ctx = ui.ctx().clone();
-            let has_perm = permissions::has_media_access(&self.android_app);
-            let android_app = &self.android_app;
-            let status_slot = &mut self.app.ui.status;
-            self.file_dialogs.draw(&ctx, has_perm, || {
-                if let Err(e) = permissions::request_media_access(android_app) {
-                    *status_slot = format!("Could not request media permission: {e}");
-                }
-            });
+            if self.file_dialogs.is_open() {
+                let has_perm = permissions::has_media_access(&self.android_app);
+                let android_app = &self.android_app;
+                let status_slot = &mut self.app.ui.status;
+                self.file_dialogs.draw(&ctx, has_perm, || {
+                    if let Err(e) = permissions::request_media_access(android_app) {
+                        *status_slot = format!("Could not request media permission: {e}");
+                    }
+                });
+            }
 
             diagnostics::draw_opt_in_modal(&ctx, &mut self.crash_prompt);
         }

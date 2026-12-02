@@ -79,6 +79,11 @@ pub fn install_hooks(
 }
 
 impl FileDialogHost {
+    pub fn is_open(&mut self) -> bool {
+        self.poll_requests();
+        self.active.is_some()
+    }
+
     pub fn poll_requests(&mut self) {
         if self.active.is_some() {
             return;
@@ -266,7 +271,7 @@ impl FileDialogHost {
                     if ui.button("New Folder").clicked() && dlg.creating_folder.is_none() {
                         dlg.creating_folder = Some(String::from("New Folder"));
                     }
-                    ui.monospace(dlg.cwd.to_string_lossy());
+                    ui.monospace(dlg.cwd.to_string_lossy().as_ref());
                 });
 
                 if let Some(mut folder_name) = dlg.creating_folder.take() {
