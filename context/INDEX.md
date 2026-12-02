@@ -21,6 +21,8 @@
 10. [10_COMMUNITY_EFFECTS_AND_RECIPES.md](10_COMMUNITY_EFFECTS_AND_RECIPES.md) — Glow, Shake, Flash & RSMB GPU Recipes
 11. [11_FAILURE_MEMORY_AND_POSTMORTEMS.md](11_FAILURE_MEMORY_AND_POSTMORTEMS.md) — Historical Anti-Patterns & Traps to Avoid
 12. [12_SOCIAL_CAPTIONS_DOCTRINE.md](12_SOCIAL_CAPTIONS_DOCTRINE.md) — Caption A / Caption B Post Generation Rules
+13. [13_OPERATIONAL_RULES_AND_ROADMAP.md](13_OPERATIONAL_RULES_AND_ROADMAP.md) — Truth Rules & Stage Update Roadmap
+14. [../docs/PUBLIC_ANDROID_RELEASE_PLAYBOOK.md](../docs/PUBLIC_ANDROID_RELEASE_PLAYBOOK.md) — Complete Blueprint & Security Checklist for Launching a Clean Public Android Port
 
 ---
 *Maintained and updated constantly by the JadeStar Editing Agent.*
