@@ -78,6 +78,27 @@ jobs:
       - name: Install cargo-apk
         run: cargo install cargo-apk --locked
 
+      - name: Prepare signing keystore
+        env:
+          SIGNING_KEY_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          KS_PATH="$RUNNER_TEMP/release.keystore"
+          if [ -n "$SIGNING_KEY_B64" ] && [ -n "$KEYSTORE_PASS" ]; then
+            echo "$SIGNING_KEY_B64" | base64 -d > "$KS_PATH"
+            echo "CARGO_APK_RELEASE_KEYSTORE=$KS_PATH" >> "$GITHUB_ENV"
+            echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -v \
+              -keystore "$KS_PATH" \
+              -alias effectcraft \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass effectcraft-ci -keypass effectcraft-ci \
+              -dname "CN=EffectCraft CI, O=EffectCraft Open Source, C=US"
+            echo "CARGO_APK_RELEASE_KEYSTORE=$KS_PATH" >> "$GITHUB_ENV"
+            echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=effectcraft-ci" >> "$GITHUB_ENV"
+          fi
+
       - name: Clippy check (aarch64-linux-android)
         run: |
           export PATH="$(sh scripts/android/ndk-env.sh):$PATH"
@@ -91,16 +112,14 @@ jobs:
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$PWD/scripts/android/ndk-link.sh"
           cargo apk build --release -p effectcraft-android
 
-      - name: Verify manifest permissions & package release artifact
+      - name: Verify manifest permissions & apply v2/v3 APK signature
         env:
-          SIGNING_KEY_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           RAW_APK="target/release/apk/effectcraft-android.apk"
-          AAPT2="$ANDROID_HOME/build-tools/34.0.0/aapt2"
-          PERMS="$("$AAPT2" dump permissions "$RAW_APK")"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          PERMS="$("$BUILD_TOOLS/aapt2" dump permissions "$RAW_APK")"
           echo "$PERMS"
           if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
             echo "ERROR: APK unexpectedly contains android.permission.INTERNET" >&2
@@ -109,30 +128,24 @@ jobs:
 
           mkdir -p dist
           OUT_APK="dist/effectcraft-android-arm64-v8a.apk"
-
-          if [ -n "$SIGNING_KEY_B64" ] && [ -n "$KEYSTORE_PASS" ]; then
-            echo "$SIGNING_KEY_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            "$ANDROID_HOME/build-tools/34.0.0/zipalign" -f -p 4 "$RAW_APK" "$RUNNER_TEMP/aligned.apk"
-            if [ -n "$KEY_ALIAS" ]; then
-              "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign \
-                --ks "$RUNNER_TEMP/release.keystore" \
-                --ks-pass "pass:$KEYSTORE_PASS" \
-                --ks-key-alias "$KEY_ALIAS" \
-                --key-pass "pass:${KEY_PASS:-$KEYSTORE_PASS}" \
-                --out "$OUT_APK" \
-                "$RUNNER_TEMP/aligned.apk"
-            else
-              "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign \
-                --ks "$RUNNER_TEMP/release.keystore" \
-                --ks-pass "pass:$KEYSTORE_PASS" \
-                --out "$OUT_APK" \
-                "$RUNNER_TEMP/aligned.apk"
-            fi
-            "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$OUT_APK"
-            rm -f "$RUNNER_TEMP/release.keystore" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$RAW_APK" "$RUNNER_TEMP/aligned.apk"
+          if [ -n "$KEY_ALIAS" ]; then
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks "$CARGO_APK_RELEASE_KEYSTORE" \
+              --ks-pass "pass:$CARGO_APK_RELEASE_KEYSTORE_PASSWORD" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --key-pass "pass:${KEY_PASS:-$CARGO_APK_RELEASE_KEYSTORE_PASSWORD}" \
+              --out "$OUT_APK" \
+              "$RUNNER_TEMP/aligned.apk"
           else
-            cp "$RAW_APK" "$OUT_APK"
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks "$CARGO_APK_RELEASE_KEYSTORE" \
+              --ks-pass "pass:$CARGO_APK_RELEASE_KEYSTORE_PASSWORD" \
+              --out "$OUT_APK" \
+              "$RUNNER_TEMP/aligned.apk"
           fi
+          "$BUILD_TOOLS/apksigner" verify --verbose "$OUT_APK"
+          rm -f "$CARGO_APK_RELEASE_KEYSTORE" "$RUNNER_TEMP/aligned.apk"
 
           (cd dist && sha256sum effectcraft-android-arm64-v8a.apk > effectcraft-android-arm64-v8a.apk.sha256)
           ls -lh dist/
@@ -158,6 +171,3 @@ jobs:
               dist/effectcraft-android-arm64-v8a.apk.sha256 \
               --title "EffectCraft for Android $TAG" \
               --generate-notes
-          fi
-        env:
-          GH_TOKEN: ${{ github.token }}

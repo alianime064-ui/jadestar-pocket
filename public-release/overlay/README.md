@@ -100,7 +100,11 @@ export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$PWD/scripts/android/ndk-link.
 # 2. Run the portable unit tests on your host machine
 cargo test -p effectcraft-android
 
-# 3. Build the release arm64 APK
+# 3. Point cargo-apk at your signing keystore (or create a local one once via keytool)
+export CARGO_APK_RELEASE_KEYSTORE="$PWD/release.keystore"
+export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="changeit"
+
+# 4. Build the release arm64 APK
 cargo apk build --release -p effectcraft-android
 ```
 

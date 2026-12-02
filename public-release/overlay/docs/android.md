@@ -76,23 +76,35 @@ adb forward tcp:9877 tcp:9877
 
 ## 6. Building & signing a release APK
 
+`cargo-apk --release` requires a signing keystore via `CARGO_APK_RELEASE_KEYSTORE` and `CARGO_APK_RELEASE_KEYSTORE_PASSWORD`. If you don't already have a keystore for local testing, generate one once with `keytool`:
+
+```sh
+keytool -genkeypair -v \
+  -keystore release.keystore \
+  -alias effectcraft \
+  -keyalg RSA -keysize 2048 -validity 10000 \
+  -storepass changeit -keypass changeit \
+  -dname "CN=EffectCraft Local, O=Open Source, C=US"
+```
+
+Then build and apply Android APK Signature Scheme v2/v3 with `zipalign` + `apksigner` (included in Android SDK `build-tools`):
+
 ```sh
 export PATH="$(sh scripts/android/ndk-env.sh):$PATH"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$PWD/scripts/android/ndk-link.sh"
+export CARGO_APK_RELEASE_KEYSTORE="$PWD/release.keystore"
+export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="changeit"
+
 cargo apk build --release -p effectcraft-android
-```
 
-`cargo-apk` signs with a debug key when no keystore is configured. To produce a properly signed release APK with `apksigner` (included in Android SDK `build-tools`):
-
-```sh
-UNSIGNED_OR_BUILT="target/release/apk/effectcraft-android.apk"
+RAW_APK="target/release/apk/effectcraft-android.apk"
 ALIGNED="target/release/apk/effectcraft-android-aligned.apk"
 SIGNED="target/release/apk/effectcraft-android-arm64-v8a.apk"
 
-zipalign -f -p 4 "$UNSIGNED_OR_BUILT" "$ALIGNED"
+zipalign -f -p 4 "$RAW_APK" "$ALIGNED"
 apksigner sign \
   --ks release.keystore \
-  --ks-key-alias effectcraft \
+  --ks-pass pass:changeit \
   --out "$SIGNED" \
   "$ALIGNED"
 apksigner verify --verbose "$SIGNED"

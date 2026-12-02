@@ -12,7 +12,7 @@ All compositing, timeline editing, effects, scripting, codecs, and panels come f
 | `diagnostics.rs` | All targets | Local-only `Crash & Bug Reporting System (Opt-in Diagnostics)` |
 | `gallery.rs` | Android | JNI `MediaStore` publisher wrapping `effectcraft_host::FileExporter` |
 | `permissions.rs` | Android | JNI runtime media-permission check and prompt (`API 26–35+`) |
-| `ime.rs` | Android | Soft-keyboard show/hide driven by `egui::Context::wants_keyboard_input` |
+| `ime.rs` | Android | Soft-keyboard show/hide driven by `egui::Context::egui_wants_keyboard_input` |
 | `safe_area.rs` | Android | Display cutout and soft-keyboard inset clipping via `AndroidApp::content_rect` |
 | `audio_out.rs` | Android | `cpal` preview audio stream |
 | `control_server.rs` | Android | Opt-in `127.0.0.1` JSON-lines control channel |

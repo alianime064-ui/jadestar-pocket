@@ -53,6 +53,15 @@ jobs:
         continue-on-error: true
         working-directory: ec
         run: |
+          KS_PATH="$RUNNER_TEMP/verify.keystore"
+          keytool -genkeypair -v \
+            -keystore "$KS_PATH" \
+            -alias effectcraft \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass effectcraft-ci -keypass effectcraft-ci \
+            -dname "CN=EffectCraft CI, O=EffectCraft Open Source, C=US"
+          export CARGO_APK_RELEASE_KEYSTORE="$KS_PATH"
+          export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="effectcraft-ci"
           export PATH="$(sh scripts/android/ndk-env.sh):$PATH"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$PWD/scripts/android/ndk-link.sh"
           if ! cargo clippy --target aarch64-linux-android -p effectcraft-android -- -D warnings > /tmp/apk.log 2>&1; then
@@ -64,7 +73,11 @@ jobs:
             exit 1
           fi
           RAW_APK="target/release/apk/effectcraft-android.apk"
-          PERMS="$("$ANDROID_HOME/build-tools/34.0.0/aapt2" dump permissions "$RAW_APK")"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$RAW_APK" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$KS_PATH" --ks-pass pass:effectcraft-ci --out "$RAW_APK" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$RAW_APK"
+          PERMS="$("$BUILD_TOOLS/aapt2" dump permissions "$RAW_APK")"
           echo "$PERMS"
           if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
             echo "::error title=manifest::APK contains INTERNET permission"
