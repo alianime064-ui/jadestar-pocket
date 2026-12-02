@@ -8,6 +8,9 @@ on:
       - ".github/workflows/verify-public-android.yml"
   workflow_dispatch:
 
+env:
+  CARGO_TERM_COLOR: never
+
 jobs:
   effectcraft-apk:
     runs-on: ubuntu-latest
@@ -28,30 +31,40 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
+          components: clippy
 
-      - uses: Swatinem/rust-cache@v2
+      - name: Restore Rust cache
+        uses: actions/cache/restore@v4
         with:
-          workspaces: ec
-          cache-targets: "true"
-          save-if: "true"
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            ec/target/
+          key: public-apk-v1-${{ hashFiles('public-release/overlay/apps/effectcraft-android/Cargo.toml') }}
+          restore-keys: |
+            public-apk-v1-
 
       - name: Install cargo-apk
         run: cargo install cargo-apk --locked
 
-      - name: Build & verify public EffectCraft APK (zero INTERNET permission)
+      - name: Fast Clippy + Release APK build (captures exact error)
+        id: build
+        continue-on-error: true
         working-directory: ec
         run: |
           export PATH="$(sh scripts/android/ndk-env.sh):$PATH"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$PWD/scripts/android/ndk-link.sh"
-          if ! cargo apk build --release -p effectcraft-android > /tmp/apk-build.log 2>&1; then
-            tail -n 120 /tmp/apk-build.log
-            python3 -c "import pathlib; s=chr(10).join(pathlib.Path('/tmp/apk-build.log').read_text(errors='replace').splitlines()[-80:]).replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print(f'::error title=apk-rustc::{s}')"
+          if ! cargo clippy --target aarch64-linux-android -p effectcraft-android -- -D warnings > /tmp/apk.log 2>&1; then
+            python3 -c "import pathlib; lines=[l for l in pathlib.Path('/tmp/apk.log').read_text(errors='replace').splitlines() if not l.lstrip().startswith(('Compiling ','Checking ','Downloading ','Downloaded ','Updating ','Locking '))]; s=chr(10).join(lines[-45:]).replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print(f'::error title=apk-clippy::{s}')"
             exit 1
           fi
-          tail -n 30 /tmp/apk-build.log
+          if ! cargo apk build --release -p effectcraft-android > /tmp/apk.log 2>&1; then
+            python3 -c "import pathlib; lines=[l for l in pathlib.Path('/tmp/apk.log').read_text(errors='replace').splitlines() if not l.lstrip().startswith(('Compiling ','Checking ','Downloading ','Downloaded ','Updating ','Locking '))]; s=chr(10).join(lines[-45:]).replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print(f'::error title=apk-build::{s}')"
+            exit 1
+          fi
           RAW_APK="target/release/apk/effectcraft-android.apk"
           PERMS="$("$ANDROID_HOME/build-tools/34.0.0/aapt2" dump permissions "$RAW_APK")"
-          echo "=== APK Manifest Permissions ==="
           echo "$PERMS"
           if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
             echo "::error title=manifest::APK contains INTERNET permission"
@@ -59,6 +72,21 @@ jobs:
           fi
           echo "$PERMS" | grep -q "android.permission.READ_MEDIA_VIDEO"
           ls -lh "$RAW_APK"
+
+      - name: Save Rust cache (even on compile error)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            ec/target/
+          key: public-apk-v1-${{ github.run_id }}
+
+      - name: Assert APK build succeeded
+        if: steps.build.outcome != 'success'
+        run: exit 1
 
       - uses: actions/upload-artifact@v4
         with:
@@ -80,22 +108,44 @@ jobs:
         with:
           components: clippy
 
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: ec
-          save-if: "true"
-
       - name: Install Linux build deps
         run: |
           sudo apt-get update -y
           sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers libgl1-mesa-dev libasound2-dev
 
+      - name: Restore Linux Rust cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            ec/target/
+          key: public-linux-v1-${{ hashFiles('public-release/overlay/apps/effectcraft-android/Cargo.toml') }}
+          restore-keys: |
+            public-linux-v1-
+
       - name: Run unit tests & Clippy on public Android crate
+        id: check
+        continue-on-error: true
         working-directory: ec
         run: |
-          if ! (cargo test --release -p effectcraft-android && cargo clippy --release -p effectcraft-android --lib -- -D warnings) > /tmp/linux-check.log 2>&1; then
-            tail -n 120 /tmp/linux-check.log
-            python3 -c "import pathlib; s=chr(10).join(pathlib.Path('/tmp/linux-check.log').read_text(errors='replace').splitlines()[-80:]).replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print(f'::error title=linux-rustc::{s}')"
+          if ! (cargo clippy -p effectcraft-android --all-targets -- -D warnings && cargo test -p effectcraft-android) > /tmp/linux.log 2>&1; then
+            python3 -c "import pathlib; lines=[l for l in pathlib.Path('/tmp/linux.log').read_text(errors='replace').splitlines() if not l.lstrip().startswith(('Compiling ','Checking ','Downloading ','Downloaded ','Updating ','Locking '))]; s=chr(10).join(lines[-45:]).replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print(f'::error title=linux-check::{s}')"
             exit 1
           fi
-          tail -n 40 /tmp/linux-check.log
+
+      - name: Save Linux Rust cache (even on compile error)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            ec/target/
+          key: public-linux-v1-${{ github.run_id }}
+
+      - name: Assert Linux checks succeeded
+        if: steps.check.outcome != 'success'
+        run: exit 1
