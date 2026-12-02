@@ -8,9 +8,11 @@
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, channel};
 
 use effectcraft_ui_egui::{DialogDone, EffectcraftApp, FileDialog};
+
+type DialogRequest = (FileDialog, DialogDone);
 
 const SHARED_STORAGE_ROOT: &str = "/storage/emulated/0";
 
@@ -48,7 +50,7 @@ struct ActiveDialog {
 
 /// Queue and state for the non-blocking Android file picker.
 pub struct FileDialogHost {
-    rx: Receiver<(FileDialog, DialogDone)>,
+    rx: Receiver<DialogRequest>,
     active: Option<ActiveDialog>,
     projects_dir: PathBuf,
     renders_dir: PathBuf,
@@ -62,7 +64,7 @@ pub fn install_hooks(
     projects_dir: PathBuf,
     renders_dir: PathBuf,
 ) -> FileDialogHost {
-    let (tx, rx): (Sender<(FileDialog, DialogDone)>, Receiver<(FileDialog, DialogDone)>) = channel();
+    let (tx, rx) = channel::<DialogRequest>();
     app.hooks.file_dialog_async = Some(Box::new(move |dialog, done| {
         if tx.send((dialog, done)).is_ok() {
             ctx.request_repaint();
