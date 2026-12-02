@@ -33,7 +33,7 @@ struct ActiveFinger {
 
 #[derive(Default)]
 pub struct TouchTranslator {
-    fingers: HashMap<egui::TouchId, ActiveFinger>,
+    fingers: HashMap<u64, ActiveFinger>,
     gesture_started_at: Option<f64>,
     peak_fingers: usize,
     moved_beyond_slop: bool,
@@ -76,11 +76,11 @@ impl TouchTranslator {
                         self.moved_beyond_slop = false;
                         self.long_press_fired = false;
                     }
-                    self.fingers.insert(id, ActiveFinger { start_pos: pos, last_pos: pos });
+                    self.fingers.insert(id.0, ActiveFinger { start_pos: pos, last_pos: pos });
                     self.peak_fingers = self.peak_fingers.max(self.fingers.len());
                 }
                 egui::TouchPhase::Move => {
-                    if let Some(finger) = self.fingers.get_mut(&id) {
+                    if let Some(finger) = self.fingers.get_mut(&id.0) {
                         finger.last_pos = pos;
                         if finger.start_pos.distance(pos) > SLOP_POINTS {
                             self.moved_beyond_slop = true;
@@ -88,7 +88,7 @@ impl TouchTranslator {
                     }
                 }
                 egui::TouchPhase::End => {
-                    if let Some(finger) = self.fingers.remove(&id)
+                    if let Some(finger) = self.fingers.remove(&id.0)
                         && finger.start_pos.distance(pos) > SLOP_POINTS
                     {
                         self.moved_beyond_slop = true;

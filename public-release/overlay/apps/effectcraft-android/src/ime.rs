@@ -14,7 +14,7 @@ pub struct ImeController {
 
 impl ImeController {
     pub fn sync(&mut self, android_app: &AndroidApp, ctx: &egui::Context) {
-        let want = ctx.wants_keyboard_input();
+        let want = ctx.egui_wants_keyboard_input();
         if want == self.visible {
             return;
         }

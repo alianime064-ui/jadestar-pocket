@@ -124,7 +124,7 @@ impl AudioDevice for CpalOut {
         let latency = self.latency.clone();
         let rate = self.rate;
         let name = self.out.device.clone();
-        let map = (usize::from(self.out.left.max(1) - 1), usize::from(self.out.right.max(1) - 1));
+        let map = ((self.out.left.max(1) - 1) as usize, (self.out.right.max(1) - 1) as usize);
         let thread = std::thread::Builder::new()
             .name("ec-audio-out".into())
             .spawn(move || {

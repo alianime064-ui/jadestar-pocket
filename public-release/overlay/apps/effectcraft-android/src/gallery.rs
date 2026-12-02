@@ -131,7 +131,7 @@ pub fn publish_to_mediastore(app: &AndroidApp, path: &Path) -> Result<Option<Str
     if vm_ptr.is_null() || act_ptr.is_null() {
         return Err("Android Activity JNI pointers unavailable".into());
     }
-    let sdk = app.sdk_version();
+    let sdk = AndroidApp::sdk_version();
     let vm = unsafe { jni::JavaVM::from_raw(vm_ptr) }.map_err(|e| e.to_string())?;
     let mut env = vm.attach_current_thread().map_err(|e| e.to_string())?;
     let activity = ManuallyDrop::new(unsafe { JObject::from_raw(act_ptr) });

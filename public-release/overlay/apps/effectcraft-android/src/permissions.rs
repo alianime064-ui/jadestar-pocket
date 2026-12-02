@@ -47,7 +47,7 @@ fn with_activity<T>(
 
 /// Whether shared-storage media permissions have already been granted by the user.
 pub fn has_media_access(app: &AndroidApp) -> bool {
-    let perms = required_permissions(app.sdk_version());
+    let perms = required_permissions(AndroidApp::sdk_version());
     with_activity(app, |env, activity| {
         for perm in perms {
             let jperm = env.new_string(perm)?;
@@ -65,7 +65,7 @@ pub fn has_media_access(app: &AndroidApp) -> bool {
 
 /// Trigger Android's native runtime permission prompt for photos, videos, and audio.
 pub fn request_media_access(app: &AndroidApp) -> Result<(), String> {
-    let perms = required_permissions(app.sdk_version());
+    let perms = required_permissions(AndroidApp::sdk_version());
     with_activity(app, |env, activity| {
         let string_cls = env.find_class("java/lang/String")?;
         let len = i32::try_from(perms.len()).unwrap_or(0);

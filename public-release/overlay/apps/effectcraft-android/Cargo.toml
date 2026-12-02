@@ -10,18 +10,17 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 effectcraft-ui-egui = { workspace = true }
-effectcraft-host = { workspace = true }
-effectcraft-export = { workspace = true }
-effectcraft-text = { workspace = true }
 effectcraft-engine = { workspace = true }
-eframe = { workspace = true, features = ["default_fonts", "wgpu", "clipboard"] }
-cpal = { workspace = true }
 egui = { workspace = true }
 log = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
+effectcraft-host = { workspace = true }
+effectcraft-text = { workspace = true }
+eframe = { workspace = true, features = ["default_fonts", "wgpu", "clipboard"] }
+cpal = { workspace = true }
 android-activity = { version = "0.6", features = ["native-activity"] }
 android_logger = "0.15"
 jni = "0.21"
@@ -67,4 +66,3 @@ name = "android.permission.WRITE_EXTERNAL_STORAGE"
 max_sdk_version = 28
 
 [lints]
-

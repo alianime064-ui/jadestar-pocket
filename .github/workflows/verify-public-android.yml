@@ -56,11 +56,11 @@ jobs:
           export PATH="$(sh scripts/android/ndk-env.sh):$PATH"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$PWD/scripts/android/ndk-link.sh"
           if ! cargo clippy --target aarch64-linux-android -p effectcraft-android -- -D warnings > /tmp/apk.log 2>&1; then
-            python3 -c "import pathlib; lines=[l for l in pathlib.Path('/tmp/apk.log').read_text(errors='replace').splitlines() if not l.lstrip().startswith(('Compiling ','Checking ','Downloading ','Downloaded ','Updating ','Locking '))]; s=chr(10).join(lines[-45:]).replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print(f'::error title=apk-clippy::{s}')"
+            python3 -c "import pathlib; lines=[l for l in pathlib.Path('/tmp/apk.log').read_text(errors='replace').splitlines() if not l.lstrip().startswith(('Compiling ','Checking ','Downloading ','Downloaded ','Updating ','Locking '))]; [print(f'::error title=apk-clippy-{k}::' + chr(10).join(lines[i:i+40]).replace('%','%25').replace('\r','%0D').replace('\n','%0A')) for k,i in enumerate(range(0,len(lines),40))]"
             exit 1
           fi
           if ! cargo apk build --release -p effectcraft-android > /tmp/apk.log 2>&1; then
-            python3 -c "import pathlib; lines=[l for l in pathlib.Path('/tmp/apk.log').read_text(errors='replace').splitlines() if not l.lstrip().startswith(('Compiling ','Checking ','Downloading ','Downloaded ','Updating ','Locking '))]; s=chr(10).join(lines[-45:]).replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print(f'::error title=apk-build::{s}')"
+            python3 -c "import pathlib; lines=[l for l in pathlib.Path('/tmp/apk.log').read_text(errors='replace').splitlines() if not l.lstrip().startswith(('Compiling ','Checking ','Downloading ','Downloaded ','Updating ','Locking '))]; [print(f'::error title=apk-build-{k}::' + chr(10).join(lines[i:i+40]).replace('%','%25').replace('\r','%0D').replace('\n','%0A')) for k,i in enumerate(range(0,len(lines),40))]"
             exit 1
           fi
           RAW_APK="target/release/apk/effectcraft-android.apk"
@@ -131,7 +131,7 @@ jobs:
         working-directory: ec
         run: |
           if ! (cargo clippy -p effectcraft-android --all-targets -- -D warnings && cargo test -p effectcraft-android) > /tmp/linux.log 2>&1; then
-            python3 -c "import pathlib; lines=[l for l in pathlib.Path('/tmp/linux.log').read_text(errors='replace').splitlines() if not l.lstrip().startswith(('Compiling ','Checking ','Downloading ','Downloaded ','Updating ','Locking '))]; s=chr(10).join(lines[-45:]).replace('%','%25').replace('\r','%0D').replace('\n','%0A'); print(f'::error title=linux-check::{s}')"
+            python3 -c "import pathlib; lines=[l for l in pathlib.Path('/tmp/linux.log').read_text(errors='replace').splitlines() if not l.lstrip().startswith(('Compiling ','Checking ','Downloading ','Downloaded ','Updating ','Locking '))]; [print(f'::error title=linux-check-{k}::' + chr(10).join(lines[i:i+40]).replace('%','%25').replace('\r','%0D').replace('\n','%0A')) for k,i in enumerate(range(0,len(lines),40))]"
             exit 1
           fi
 
