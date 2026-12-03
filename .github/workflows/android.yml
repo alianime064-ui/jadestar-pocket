@@ -51,6 +51,9 @@ jobs:
           "$BUILD_TOOLS/zipalign" -f -v -p 4 "$APK_RAW" "$APK_ALIGNED"
           "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/ec-release.keystore" \
             --ks-pass "pass:${{ secrets.EC_RELEASE_KEYSTORE_PASSWORD }}" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
             --out "$APK_SIGNED" "$APK_ALIGNED"
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK_SIGNED"
           mv "$APK_SIGNED" "$APK_RAW"
