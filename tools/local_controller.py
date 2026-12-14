@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """
 EffectCraft Local Bridge Controller for OpenCode (On-Device Direct Socket)
-Connects directly to EffectCraft's local TCP server at 127.0.0.1:9877 on Android.
+Connects to EffectCraft's native engine server at 127.0.0.1:9877.
+
+Exact Protocol:
+- Method wrapper: "engine.execute", params: {"command": "<cmd_name>", "params": {...}}
+- UI inspection: "ui.inspect", params: {}
+- Command discovery: "engine.commands", params: {}
+- Frame render: "render.frame", params: {"comp": "MAIN", "path": "/sdcard/Download/frame.png"}
 """
 
 import socket
@@ -19,8 +25,8 @@ class EffectCraftClient:
         self.port = port
         self.cmd_id = 1
 
-    def send_command(self, method, params=None):
-        """Sends a JSON-RPC command to EffectCraft over local TCP socket."""
+    def send_raw(self, method, params=None):
+        """Sends a JSON-RPC request formatted exactly as required by EffectCraft."""
         payload = {
             "id": self.cmd_id,
             "method": method,
@@ -49,18 +55,31 @@ class EffectCraftClient:
                 return {"status": "ok", "message": "Command sent, no response data"}
         except ConnectionRefusedError:
             return {
-                "status": "error",
-                "error": f"Connection refused to {self.host}:{self.port}. Is EffectCraft open and running on your phone?"
+                "ok": False,
+                "error": f"Connection refused to {self.host}:{self.port}. Is EffectCraft visible on your phone screen (split-screen / floating window)?"
             }
         except Exception as e:
-            return {"status": "error", "error": str(e)}
+            return {"ok": False, "error": str(e)}
 
-    # High-level editing macros
-    def ping(self):
-        return self.send_command("ping")
+    def execute_command(self, command_id, params=None):
+        """Executes an engine command via the 'engine.execute' RPC method."""
+        return self.send_raw("engine.execute", {
+            "command": command_id,
+            "params": params or {}
+        })
+
+    # High-level discovered methods
+    def inspect_ui(self):
+        """Returns the full UI state, viewport dimensions, and active comp."""
+        return self.send_raw("ui.inspect")
+
+    def list_commands(self, filter_str=None):
+        """Lists all registered engine commands and schemas."""
+        return self.send_raw("engine.commands", {"filter": filter_str} if filter_str else {})
 
     def create_comp(self, name="MAIN_EDIT", width=1920, height=1080, fps=30.0, duration=15.97):
-        return self.send_command("comp.new", {
+        """Creates a new composition."""
+        return self.execute_command("comp.new", {
             "name": name,
             "width": width,
             "height": height,
@@ -68,35 +87,43 @@ class EffectCraftClient:
             "duration": duration
         })
 
-    def import_file(self, file_path):
-        return self.send_command("file.import", {"path": file_path})
+    def import_footage(self, file_path):
+        """Imports media from storage into project footage pool."""
+        return self.execute_command("file.import", {"path": file_path})
 
-    def add_footage_layer(self, comp_id, footage_id, start_time=0.0, end_time=5.0):
-        return self.send_command("layer.newFootage", {
-            "compId": comp_id,
-            "footageId": footage_id,
-            "startTime": start_time,
-            "endTime": end_time
+    def add_footage_layer(self, comp=None, footage=None, start=0.0, duration=5.0):
+        """Adds a footage layer to the timeline."""
+        return self.execute_command("layer.newFootage", {
+            "comp": comp,
+            "footage": footage,
+            "start": start,
+            "duration": duration
         })
 
-    def add_watermark(self, comp_id, text="@jadestar_23", font_size=36.0, opacity=0.34):
-        """Applies JadeStar Standing Law 5 Watermark Contract."""
-        return self.send_command("layer.newText", {
-            "compId": comp_id,
+    def add_text_layer(self, text="@jadestar_23", font_size=36.0, comp=None):
+        """Adds a text layer."""
+        return self.execute_command("layer.newText", {
+            "comp": comp,
             "text": text,
-            "fontSize": font_size,
-            "color": [1.0, 1.0, 1.0, opacity],
-            "position": [960.0, 960.0]  # bottom center
+            "fontSize": font_size
         })
 
-    def render_project(self, comp_id, output_path="/sdcard/Download/MASTER_EDIT.mp4"):
-        return self.send_command("renderQueue.add", {
-            "compId": comp_id,
-            "outputPath": output_path
+    def render_frame(self, comp=None, time=0.0, output_path="/sdcard/Download/frame.png"):
+        """Renders an exact frame to PNG."""
+        return self.send_raw("render.frame", {
+            "comp": comp,
+            "time": time,
+            "path": output_path,
+            "write": True
         })
 
 if __name__ == "__main__":
     client = EffectCraftClient()
-    print("Testing connection to EffectCraft on phone (127.0.0.1:9877)...")
-    res = client.ping()
-    print("Response:", json.dumps(res, indent=2))
+    print("Testing native EffectCraft protocol at 127.0.0.1:9877...")
+    res = client.inspect_ui()
+    print("UI Inspect Response:\n", json.dumps(res, indent=2))
+    
+    if res.get("ok"):
+        print("\nListing available engine commands...")
+        cmds = client.list_commands()
+        print(f"Found {len(cmds.get('result', []))} registered engine commands!")
